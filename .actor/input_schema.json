@@ -1,0 +1,157 @@
+{
+  "title": "Hacker News Monitor input",
+  "description": "Pick Hacker News sources — the official Firebase feeds (top, new, best, ask, show, job) and/or the Algolia HN full-text search — then narrow with keywords, domains, minimum points and comments. With 'Only new since the previous run' the Actor emits only items it has not delivered before, ideal for scheduled monitoring.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Sources",
+      "type": "array",
+      "description": "Where to collect from. Feed sources use the official Hacker News Firebase API: top (front page), new, best, ask (Ask HN), show (Show HN), job (HN Jobs). 'search' uses the Algolia HN Search API for the full-text queries in 'Search queries'. Leave empty for [\"top\"].",
+      "editor": "stringList",
+      "default": ["top"],
+      "items": {
+        "type": "string"
+      },
+      "example": ["top", "new", "search"]
+    },
+    "searchQueries": {
+      "title": "Search queries (full-text)",
+      "type": "array",
+      "description": "Used only by the 'search' source: one full-text query per entry, e.g. [\"AI agent\", \"rust\"]. Leave empty to search all items (newest/relevance first). Combine with 'Keywords' for a simple substring filter.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["AI agent", "Show HN"]
+    },
+    "searchTags": {
+      "title": "Search item types",
+      "type": "array",
+      "description": "Which HN item types the 'search' source queries: story, ask_hn, show_hn, job, poll, comment. Multiple values are combined with OR. Default [\"story\"].",
+      "editor": "stringList",
+      "default": ["story"],
+      "items": {
+        "type": "string"
+      },
+      "example": ["story", "ask_hn"]
+    },
+    "searchByNewest": {
+      "title": "Search: sort by newest first",
+      "type": "boolean",
+      "description": "When enabled, the 'search' source sorts by date (Algolia search_by_date) instead of relevance. Recommended for scheduled monitoring.",
+      "default": false
+    },
+    "keywords": {
+      "title": "Include keywords",
+      "type": "array",
+      "description": "Case-insensitive substring filter applied to every source: a record is kept when ANY keyword appears in the title, text, story title or URL (e.g. \"claude\", \"rust\", \"github.com\"). Leave empty to keep everything.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["claude", "open source"]
+    },
+    "excludeKeywords": {
+      "title": "Exclude keywords",
+      "type": "array",
+      "description": "Drop a record when ANY of these case-insensitive keywords appears in the same searchable text.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["hiring", "promotional"]
+    },
+    "domains": {
+      "title": "Include domains",
+      "type": "array",
+      "description": "Keep only stories whose linked article domain contains one of these strings (case-insensitive substring, e.g. \"github.com\", \"arxiv.org\"). Comments have no domain and are dropped when this filter is set.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["github.com", "arxiv.org"]
+    },
+    "excludeDomains": {
+      "title": "Exclude domains",
+      "type": "array",
+      "description": "Drop stories whose linked article domain contains any of these strings.",
+      "editor": "stringList",
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "example": ["youtube.com"]
+    },
+    "minPoints": {
+      "title": "Minimum points",
+      "type": "integer",
+      "description": "Drop stories with fewer points than this. For the 'search' source with story-type tags this is applied server-side (Algolia numeric filter). Comments have no points, so the filter is skipped for comments.",
+      "default": 0,
+      "minimum": 0
+    },
+    "minComments": {
+      "title": "Minimum comments",
+      "type": "integer",
+      "description": "Drop stories with fewer comments than this. Applied server-side for the 'search' source with story-type tags. Skipped for comments.",
+      "default": 0,
+      "minimum": 0
+    },
+    "lookbackHours": {
+      "title": "Lookback hours",
+      "type": "integer",
+      "description": "Only keep items created within this many hours from now (UTC). Used when 'Since' is empty. Default 72 (3 days) — covers the front page, best and Show HN lists.",
+      "default": 72,
+      "minimum": 1,
+      "maximum": 720
+    },
+    "since": {
+      "title": "Since (date/time)",
+      "type": "string",
+      "description": "Optional explicit start date (YYYY-MM-DD or ISO 8601). Overrides 'Lookback hours'.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "maxItemsPerSource": {
+      "title": "Max items per source",
+      "type": "integer",
+      "description": "Cap on raw items pulled from each source before filters (newest/first in list). The official HN feeds keep up to 500 IDs (top/new), 200 (best), and Ask/Show/Jobs fewer. Default 100.",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "includeComments": {
+      "title": "Include top-level comments",
+      "type": "boolean",
+      "description": "Attach up to 'Max comments per story' top-level comments (id, author, text, timestamp, HN link) to every story record. Adds one Algolia request per story.",
+      "default": false
+    },
+    "maxCommentsPerStory": {
+      "title": "Max comments per story",
+      "type": "integer",
+      "description": "Maximum top-level comments attached per story when 'Include top-level comments' is enabled. 0 disables the fetch. Default 10.",
+      "default": 10,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "onlyNew": {
+      "title": "Only new since the previous run",
+      "type": "boolean",
+      "description": "Skip items already delivered by an earlier run of this Actor (tracked by HN item ID in the named key-value store 'hn-monitor-state'). Ideal for scheduled monitoring: each run pushes only fresh items.",
+      "default": false
+    },
+    "requestDelaySecs": {
+      "title": "Delay between requests (seconds)",
+      "type": "number",
+      "description": "Pause between API calls to stay polite to the official HN Firebase API and the Algolia HN Search API. 429/5xx responses are retried with exponential backoff.",
+      "default": 0.15,
+      "minimum": 0,
+      "maximum": 10
+    }
+  },
+  "required": []
+}

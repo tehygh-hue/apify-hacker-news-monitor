@@ -1,0 +1,26 @@
+{
+  "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+  "actorSpecification": 1,
+  "name": "hacker-news-monitor",
+  "title": "Hacker News Monitor — Official HN API Feeds, Keyword Search & Comments",
+  "description": "Monitor Hacker News using only official, key-free public APIs: the HN Firebase feeds (top, new, best, Ask HN, Show HN, jobs) and the Algolia HN Search API. One normalized schema with keyword, domain, points and comment filters, optional top-comment expansion, and incremental 'only new' monitoring for scheduled runs.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-start",
+    "generatedBy": "handoff-apify-actor-03"
+  },
+  "inputSchema": "./input_schema.json",
+  "outputSchema": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "defaultRunOptions": {
+    "build": "latest",
+    "timeoutSecs": 600,
+    "memoryMbytes": 512
+  },
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 1024
+}

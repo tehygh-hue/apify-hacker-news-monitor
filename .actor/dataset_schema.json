@@ -1,0 +1,33 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Hacker News items",
+      "transformation": {
+        "fields": [
+          "created_at",
+          "source",
+          "points",
+          "num_comments",
+          "author",
+          "title",
+          "domain",
+          "hn_url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "created_at": { "label": "Created", "format": "date" },
+          "source": { "label": "Source" },
+          "points": { "label": "Points" },
+          "num_comments": { "label": "Comments" },
+          "author": { "label": "Author" },
+          "title": { "label": "Title" },
+          "domain": { "label": "Domain" },
+          "hn_url": { "label": "HN link", "format": "link" }
+        }
+      }
+    }
+  }
+}

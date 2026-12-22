@@ -1,0 +1,52 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Hacker News Monitor output",
+  "description": "One normalized record per Hacker News item (story, Ask HN, Show HN, job, poll or comment) collected from the official HN Firebase API and the Algolia HN Search API. Stored in the default dataset and exportable as JSON, CSV, Excel or HTML.",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Hacker News items",
+      "description": "Normalized HN items (one object per item).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  },
+  "fields": {
+    "id": { "type": "string", "description": "Stable unique ID: hn:<item_id> (e.g. hn:51002442)." },
+    "source": { "type": "string", "description": "top | new | best | ask | show | job | search." },
+    "source_name": { "type": "string", "description": "Human-readable source name (official HN Firebase feed or Algolia HN Search)." },
+    "item_id": { "type": "integer", "description": "Hacker News item ID." },
+    "type": { "type": "string", "description": "HN item type: story | job | poll | pollopt | comment." },
+    "title": { "type": "string", "description": "Story title (for comments: the title of the story they belong to)." },
+    "url": { "type": "string", "description": "Outbound article URL, or the HN item URL for text posts (Ask HN, jobs without URL, comments)." },
+    "hn_url": { "type": "string", "description": "Canonical Hacker News URL: https://news.ycombinator.com/item?id=<item_id>." },
+    "domain": { "type": "string", "description": "Hostname of the linked article without www. (empty for Ask HN, comments and text posts)." },
+    "author": { "type": "string", "description": "HN username of the submitter/commenter." },
+    "points": { "type": "integer", "description": "Upvote score (0 for comments/jobs without a score)." },
+    "num_comments": { "type": "integer", "description": "Number of comments on the story (descendants); 0 for comments." },
+    "created_at": { "type": "string", "description": "Creation time (ISO 8601 UTC)." },
+    "created_ts": { "type": "integer", "description": "Creation time as Unix timestamp (seconds, UTC)." },
+    "text": { "type": "string", "description": "Plain-text body: Ask HN / Show HN text or the comment text (HTML stripped, entities decoded)." },
+    "matched_keyword": { "type": "string", "description": "Keyword (from 'Include keywords') or search query that matched this item; empty when no keyword was used." },
+    "story_id": { "type": ["integer", "null"], "description": "Story ID this item belongs to (for a story: its own item_id; for a comment: the story it replies to)." },
+    "story_title": { "type": "string", "description": "Title of the parent story (for stories: same as title)." },
+    "parent_id": { "type": ["integer", "null"], "description": "Parent item ID for comments; null for stories." },
+    "rank": { "type": ["integer", "null"], "description": "1-based position in the source list for feed sources; null for search results." },
+    "comments": {
+      "type": "array",
+      "description": "Top-level comments attached when 'Include top-level comments' is enabled (empty otherwise).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "author": { "type": "string" },
+          "text": { "type": "string" },
+          "created_at": { "type": "string" },
+          "created_ts": { "type": "integer" },
+          "hn_url": { "type": "string" }
+        }
+      }
+    },
+    "tags": { "type": "array", "description": "Source tags: HN item type, and for search hits the Algolia _tags (e.g. story, ask_hn, author_x, story_123).", "items": { "type": "string" } },
+    "collected_at": { "type": "string", "description": "When this Actor collected the record (ISO 8601 UTC)." }
+  }
+}
